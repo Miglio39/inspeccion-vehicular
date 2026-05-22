@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .error-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+        }
+        .error-code {
+            font-size: 120px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .error-message {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        .error-details {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            font-family: monospace;
+            font-size: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .btn-home {
+            background: white;
+            color: #ff6b6b;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.3s;
+            margin-top: 20px;
+        }
+        .btn-home:hover {
+            transform: translateY(-3px);
+        }
+        .actions {
+            margin-top: 20px;
+        }
+        .btn-action {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-code">500</div>
+        <div class="error-message">Error interno del servidor</div>
+        <p>Ha ocurrido un error inesperado. Por favor, intente nuevamente más tarde.</p>
+        
+        <% if (error) { %>
+            <div class="error-details">
+                <strong>Error:</strong> <%= error %>
+                <% if (stack) { %>
+                    <br><br>
+                    <strong>Stack trace:</strong><br>
+                    <pre style="white-space: pre-wrap;"><%= stack %></pre>
+                <% } %>
+            </div>
+        <% } %>
+        
+        <div class="actions">
+            <a href="/" class="btn-home">
+                <i class="fas fa-home"></i> Volver al Inicio
+            </a>
+            <button class="btn-action" onclick="location.reload()">
+                <i class="fas fa-redo"></i> Recargar
+            </button>
+            <button class="btn-action" onclick="history.back()">
+                <i class="fas fa-arrow-left"></i> Volver
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Agregar Font Awesome si no está cargado
+        if (!document.querySelector('link[href*="font-awesome"]')) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
+            document.head.appendChild(link);
+        }
+    </script>
+</body>
+</html>

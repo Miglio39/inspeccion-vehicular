@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f6f9; padding-bottom: 50px; }
+        .header-bg { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px 0; border-radius: 0 0 20px 20px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; overflow: hidden; }
+        .card-header { background-color: white; border-bottom: 1px solid #edf2f9; padding: 15px 20px; font-weight: 600; color: #2c3e50; }
+        .table th { color: #6c757d; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; background-color: #f8f9fa; width: 35%; }
+        .table td { color: #2d3436; font-size: 0.95rem; }
+        .badge-estado { padding: 8px 16px; border-radius: 30px; font-weight: bold; font-size: 0.9rem; }
+        .badge-aprobado { background-color: #d4edda; color: #155724; }
+        .badge-defectos { background-color: #f8d7da; color: #721c24; }
+        .badge-pendiente { background-color: #fff3cd; color: #856404; }
+        .val-bueno { color: #27ae60; font-weight: bold; }
+        .val-malo { color: #c0392b; font-weight: bold; }
+        .val-na { color: #95a5a6; }
+        
+        <% 
+            function formatDate(dateInput) {
+                if (!dateInput) return '<span class="text-muted">N/A</span>';
+                if (typeof dateInput === 'string' && dateInput.includes('-')) {
+                    const p = dateInput.split('T')[0].split('-');
+                    if(p.length === 3) return `<strong>${p[2]}/${p[1]}/${p[0]}</strong>`;
+                }
+                const d = new Date(dateInput);
+                if (isNaN(d.getTime())) return dateInput;
+                return `<strong>${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}</strong>`;
+            }
+        %>
+    </style>
+</head>
+<body>
+
+<div class="header-bg">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <a href="/ver-inspecciones" class="btn btn-outline-light btn-sm mb-2"><i class="fas fa-arrow-left"></i> Volver</a>
+                <h1 class="h3 mb-0">Inspección: <%= inspeccion.placa %></h1>
+                <p class="mb-0 text-white-50">Código: <%= inspeccion.codigo_inspeccion %></p>
+            </div>
+            <div class="text-end">
+                <span class="badge-estado <%= inspeccion.estado === 'aprobado' ? 'badge-aprobado' : (inspeccion.estado === 'con_defectos' ? 'badge-defectos' : 'badge-pendiente') %>">
+                    <%= inspeccion.estado.toUpperCase() %>
+                </span>
+                <% if(user && user.rol === 'admin') { %>
+                <a href="/inspecciones/editar/<%= inspeccion.id %>" class="btn btn-warning mt-2 d-inline-block">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <a href="/inspecciones/<%= inspeccion.id %>/informe-certificado" class="btn btn-danger mt-2 d-inline-block ms-1">
+                    <i class="fas fa-file-pdf"></i> Generar PDF
+                </a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header"><i class="fas fa-info-circle text-primary"></i> Información General</div>
+                <table class="table mb-0">
+                    <tr><th>Fecha Entrada</th><td><%- formatDate(inspeccion.fecha_inspeccion) %> - <%= inspeccion.hora_inspeccion %></td></tr>
+                    <tr><th>Fecha Salida</th><td><%= inspeccion.hora_salida ? inspeccion.fecha_salida + ' - ' + inspeccion.hora_salida : 'Pendiente' %></td></tr>
+                    <tr><th>Conductor</th><td><%= inspeccion.nombre_conductor %> (CC: <%= inspeccion.cc_conductor %>)</td></tr>
+                    <tr><th>Licencia</th><td><%= inspeccion.licencia_conductor %> (Vence: <%- formatDate(inspeccion.vigencia_licencia) %>)</td></tr>
+                    <tr><th>Vehículo</th><td><%= inspeccion.tipo_vehiculo %> - <%= inspeccion.modelo_vehiculo || 'N/A' %></td></tr>
+                    <tr><th>Km Entrada</th><td><%= inspeccion.kilometraje_entrada %> km</td></tr>
+                    <tr><th>Km Salida</th><td><%= inspeccion.kilometraje_salida || 'Pendiente' %> km (Recorrido: <%= inspeccion.distancia_recorrida %> km)</td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fas fa-file-contract text-warning"></i> Documentación Legal</div>
+                <table class="table mb-0">
+                    <tr><th>Licencia Tránsito</th><td><%= inspeccion.doc_licencia_transito || 'N/A' %></td></tr>
+                    <tr><th>Vencimiento SOAT</th><td><%- formatDate(inspeccion.fecha_vencimiento_soat) %></td></tr>
+                    <tr><th>Póliza RCC / RCE</th><td><%- formatDate(inspeccion.doc_poliza_rcc) %></td></tr>
+                    <tr><th>Póliza Todo Riesgo</th><td><%- formatDate(inspeccion.doc_poliza_todo_riesgo) %></td></tr>
+                    <tr><th>Tarjeta Operación</th><td><%- formatDate(inspeccion.doc_tarjeta_operacion) %></td></tr>
+                    <tr><th>Tecno-Mecánica</th><td><%- formatDate(inspeccion.fecha_revision) %></td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fas fa-chart-pie text-success"></i> Resumen de Calificación</div>
+                <div class="card-body text-center">
+                    <div class="row">
+                        <div class="col-4"><h3 class="text-success mb-0"><%= inspeccion.total_bueno %></h3><small class="text-muted">BUENOS</small></div>
+                        <div class="col-4"><h3 class="text-danger mb-0"><%= inspeccion.total_malo %></h3><small class="text-muted">MALOS</small></div>
+                        <div class="col-4"><h3 class="text-secondary mb-0"><%= inspeccion.total_na %></h3><small class="text-muted">N/A</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header"><i class="fas fa-clipboard-list text-info"></i> Lista de Chequeo Detallada</div>
+                <div class="card-body p-0">
+                    <div class="accordion" id="accordionChequeo">
+                        <% const titulos = { niveles: 'Niveles de Líquidos', pedales: 'Pedales', luces: 'Luces', equipo: 'Equipo de Prevención', varios: 'Varios' }; %>
+                        <% for(let cat in categorias) { %>
+                        <div class="accordion-item border-0 border-bottom">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#col-<%= cat %>">
+                                    <strong><%= titulos[cat] %></strong>
+                                </button>
+                            </h2>
+                            <div id="col-<%= cat %>" class="accordion-collapse collapse" data-bs-parent="#accordionChequeo">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light"><tr><th>Ítem</th><th class="text-center">Est.</th><th>Observación</th></tr></thead>
+                                    <tbody>
+                                        <% categorias[cat].forEach(item => { %>
+                                        <tr>
+                                            <td><%= item.label %></td>
+                                            <td class="text-center">
+                                                <% if(item.valor === 'BUENO') { %><span class="val-bueno"><i class="fas fa-check"></i></span>
+                                                <% } else if(item.valor === 'MALO') { %><span class="val-malo"><i class="fas fa-times"></i></span>
+                                                <% } else { %><span class="val-na">-</span><% } %>
+                                            </td>
+                                            <td><small class="text-muted"><%= item.obs || '' %></small></td>
+                                        </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            
+            <% if (inspeccion.tiene_defectos === 1) { %>
+            <div class="card border-danger mt-3">
+                <div class="card-header bg-danger text-white"><i class="fas fa-car-crash"></i> Defectos Reportados</div>
+                <div class="card-body">
+                    <p><%= inspeccion.descripcion_defecto %></p>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

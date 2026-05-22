@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <title>Editar Inspección - <%= appName %></title>
+    <style>
+        body { background-color: #f0f2f5; padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 30px; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #f39c12; padding-bottom: 15px; }
+        .header h1 { color: #2c3e50; font-weight: bold; }
+        .section-title { background: #2c3e50; color: white; padding: 10px 15px; border-radius: 6px; margin: 25px 0 15px 0; font-size: 1.1rem; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { font-weight: 600; color: #34495e; margin-bottom: 5px; display: block; }
+        .form-control { border-radius: 6px; border: 1px solid #ced4da; padding: 10px; }
+        
+        .chequeo-item { background: #f8f9fa; padding: 15px; border-radius: 6px; border-left: 4px solid #3498db; margin-bottom: 15px; }
+        .radio-group-responsive { display: flex; gap: 10px; margin: 10px 0; }
+        .radio-option-responsive { flex: 1; }
+        .radio-option-responsive input[type="radio"] { display: none; }
+        .radio-option-responsive label { display: block; padding: 8px; border: 2px solid #ddd; border-radius: 6px; text-align: center; cursor: pointer; transition: 0.3s; }
+        
+        .radio-option-responsive input[type="radio"]:checked + label.bueno { background: #d4edda; border-color: #27ae60; color: #155724; font-weight: bold; }
+        .radio-option-responsive input[type="radio"]:checked + label.malo { background: #f8d7da; border-color: #c0392b; color: #721c24; font-weight: bold; }
+        .radio-option-responsive input[type="radio"]:checked + label.na { background: #fff3cd; border-color: #f39c12; color: #856404; font-weight: bold; }
+        
+        .btn-submit { background: #27ae60; color: white; padding: 12px 30px; font-weight: bold; font-size: 1.1rem; width: 100%; border: none; border-radius: 6px; margin-top: 20px; }
+        .btn-submit:hover { background: #219653; }
+        
+        /* Helper para parsear fechas de la BD al input type="date" */
+        <% 
+        function toInputDate(dateVal) {
+            if (!dateVal) return '';
+            if (typeof dateVal === 'string' && dateVal.includes('T')) return dateVal.split('T')[0];
+            const d = new Date(dateVal);
+            if (isNaN(d.getTime())) return '';
+            return d.toISOString().split('T')[0];
+        }
+        %>
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-edit"></i> Editar Inspección: <%= inspeccion.placa %></h1>
+        <p class="text-muted">Registro: <%= inspeccion.codigo_inspeccion %></p>
+    </div>
+
+    <form action="/inspecciones/actualizar/<%= inspeccion.id %>" method="POST">
+        
+        <div class="section-title"><i class="fas fa-car"></i> Información y Documentos</div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <label>Placa:</label>
+                <input type="text" class="form-control" name="placa" value="<%= inspeccion.placa %>" required>
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Conductor:</label>
+                <input type="text" class="form-control" name="nombre_conductor" value="<%= inspeccion.nombre_conductor %>" required>
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Empresa:</label>
+                <input type="text" class="form-control" name="empresa" value="<%= inspeccion.empresa %>">
+            </div>
+            
+            <div class="col-md-4 form-group">
+                <label>Licencia (Número):</label>
+                <input type="text" class="form-control" name="licencia_conductor" value="<%= inspeccion.licencia_conductor %>">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Cat. Licencia:</label>
+                <input type="text" class="form-control" name="categoria_licencia" value="<%= inspeccion.categoria_licencia %>">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Vence Licencia:</label>
+                <input type="date" class="form-control" name="vigencia_licencia" value="<%= toInputDate(inspeccion.vigencia_licencia) %>">
+            </div>
+
+            <div class="col-md-4 form-group">
+                <label>Licencia de Tránsito:</label>
+                <input type="text" class="form-control" name="doc_licencia_transito" value="<%= inspeccion.doc_licencia_transito %>">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Vencimiento SOAT:</label>
+                <input type="date" class="form-control" name="fecha_vencimiento_soat" value="<%= toInputDate(inspeccion.fecha_vencimiento_soat) %>">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Póliza RCC/RCE:</label>
+                <input type="date" class="form-control" name="doc_poliza_rcc" value="<%= toInputDate(inspeccion.doc_poliza_rcc) %>">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Póliza Todo Riesgo:</label>
+                <input type="date" class="form-control" name="doc_poliza_todo_riesgo" value="<%= toInputDate(inspeccion.doc_poliza_todo_riesgo) %>">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Tarjeta Operación:</label>
+                <input type="date" class="form-control" name="doc_tarjeta_operacion" value="<%= toInputDate(inspeccion.doc_tarjeta_operacion) %>">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Tecno-mecánica:</label>
+                <input type="date" class="form-control" name="fecha_revision" value="<%= toInputDate(inspeccion.fecha_revision) %>">
+            </div>
+            
+            <div class="col-md-4 form-group">
+                <label>Km Entrada:</label>
+                <input type="number" class="form-control" name="kilometraje_entrada" value="<%= inspeccion.kilometraje_entrada %>" step="0.1">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Km Salida:</label>
+                <input type="number" class="form-control" name="kilometraje_salida" value="<%= inspeccion.kilometraje_salida %>" step="0.1">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Estado Actual:</label>
+                <select class="form-control" name="estado">
+                    <option value="pendiente" <%= inspeccion.estado === 'pendiente' ? 'selected' : '' %>>Pendiente</option>
+                    <option value="aprobado" <%= inspeccion.estado === 'aprobado' ? 'selected' : '' %>>Aprobado</option>
+                    <option value="con_defectos" <%= inspeccion.estado === 'con_defectos' ? 'selected' : '' %>>Con Defectos</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-title"><i class="fas fa-list-check"></i> Lista de Chequeo Detallada</div>
+        
+        <% 
+        const camposEdit = {
+            niveles: [
+                { id: 'nivel_refrigerante', label: 'Líquido refrigerante de radiador' }, { id: 'nivel_frenos', label: 'Líquido de frenos' }, { id: 'nivel_aceite', label: 'Aceite motor' }, { id: 'nivel_hidraulico', label: 'Líquido hidráulico' }, { id: 'nivel_agua', label: 'Agua limpiavidrios' }
+            ],
+            pedales: [
+                { id: 'pedal_acelerador', label: 'Acelerador (Uniformidad)' }, { id: 'pedal_clutch', label: 'Clutch/Embrague' }, { id: 'pedal_freno', label: 'Freno (Agarre)' }
+            ],
+            luces: [
+                { id: 'luz_principales', label: 'Luces (Altas, medias, bajas)' }, { id: 'luz_direccionales', label: 'Direccionales' }, { id: 'luz_estacionarias', label: 'Estacionarias' }, { id: 'luz_stops', label: 'Stops (Frenos)' }, { id: 'luz_testigos', label: 'Testigos del tablero' }, { id: 'luz_reversa', label: 'Luz de reversa' }, { id: 'luz_internas', label: 'Luces internas' }
+            ],
+            equipo: [
+                { id: 'equipo_extintor', label: 'Extintor (BC - ABC)' }, { id: 'equipo_fecha_extintor', label: 'Fecha de vencimiento del extintor' }, { id: 'equipo_llanta', label: 'Llanta de repuesto' }, { id: 'equipo_senales', label: 'Señales reflectivas' }, { id: 'equipo_herramientas', label: 'Caja de herramientas' }, { id: 'equipo_botiquin', label: 'Botiquín primeros auxilios' }, { id: 'equipo_carreteras', label: 'Kit de Carreteras' }, { id: 'equipo_ambiental', label: 'Kit Ambiental' }
+            ],
+            varios: [
+                { id: 'varios_llantas', label: 'Llantas (Labrado 2 mm y aire)' }, { id: 'varios_bateria', label: 'Batería (Borner, sin corrosión)' }, { id: 'varios_rines', label: 'Rines (sin golpes/fisuras)' }, { id: 'varios_cinturones', label: 'Cinturón de seguridad' }, { id: 'varios_pito_reversa', label: 'Pito reversa' }, { id: 'varios_pito', label: 'Pito' }, { id: 'varios_freno_emergencia', label: 'Freno de emergencia' }, { id: 'varios_espejos', label: 'Espejos laterales y cabina' }, { id: 'varios_carcasa', label: 'Estado carcasa luces' }, { id: 'varios_plumillas', label: 'Plumillas/limpiabrisas' }, { id: 'varios_tapizado', label: 'Tapizado' }, { id: 'varios_panoramico', label: 'Panorámico' }, { id: 'varios_radiotelefono', label: 'Radioteléfono' }, { id: 'varios_aire', label: 'Aire Acondicionado' }, { id: 'varios_vidrios_laterales', label: 'Vidrios Laterales' }, { id: 'varios_vidrio_trasero', label: 'Vidrio Trasero' }, { id: 'varios_tercer_stop', label: 'Tercer Stop' }
+            ]
+        };
+        const titlesEdit = { niveles: 'NIVELES', pedales: 'PEDALES', luces: 'LUCES', equipo: 'EQUIPO DE PREVENCIÓN', varios: 'VARIOS' };
+        %>
+
+        <% for(let cat in camposEdit) { %>
+            <h4 class="mt-4 mb-3 text-secondary"><%= titlesEdit[cat] %></h4>
+            <% camposEdit[cat].forEach(item => { %>
+                <div class="chequeo-item">
+                    <label><%= item.label %></label>
+                    <div class="radio-group-responsive">
+                        <div class="radio-option-responsive">
+                            <input type="radio" id="<%= item.id %>_B" name="<%= item.id %>" value="BUENO" <%= inspeccion[item.id] === 'BUENO' ? 'checked' : '' %>>
+                            <label for="<%= item.id %>_B" class="bueno">✅ Bueno</label>
+                        </div>
+                        <div class="radio-option-responsive">
+                            <input type="radio" id="<%= item.id %>_M" name="<%= item.id %>" value="MALO" <%= inspeccion[item.id] === 'MALO' ? 'checked' : '' %>>
+                            <label for="<%= item.id %>_M" class="malo">❌ Malo</label>
+                        </div>
+                        <div class="radio-option-responsive">
+                            <input type="radio" id="<%= item.id %>_NA" name="<%= item.id %>" value="NA" <%= (!inspeccion[item.id] || inspeccion[item.id] === 'NA') ? 'checked' : '' %>>
+                            <label for="<%= item.id %>_NA" class="na">⏺️ N/A</label>
+                        </div>
+                    </div>
+                    <textarea class="form-control mt-2" name="obs_<%= item.id %>" placeholder="Observaciones..." rows="1"><%= inspeccion['obs_' + item.id] || '' %></textarea>
+                </div>
+            <% }) %>
+        <% } %>
+
+        <div class="section-title"><i class="fas fa-comment-dots"></i> Observaciones Generales y Defectos</div>
+        
+        <div class="form-group mt-3">
+            <label>Descripción de daños de carrocería (Si aplica):</label>
+            <textarea class="form-control" name="descripcion_defecto" rows="2"><%= inspeccion.descripcion_defecto || '' %></textarea>
+        </div>
+        
+        <div class="form-group mt-3">
+            <label>Observaciones generales de la inspección:</label>
+            <textarea class="form-control" name="observaciones_generales" rows="4"><%= inspeccion.observaciones_generales || '' %></textarea>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <a href="/inspecciones/<%= inspeccion.id %>" class="btn btn-outline-secondary w-100 p-3">Cancelar</a>
+            </div>
+            <div class="col-md-6">
+                <button type="submit" class="btn-submit">💾 Guardar Cambios</button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+</body>
+</html>

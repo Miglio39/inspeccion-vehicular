@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - <%= appName %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f0f2f5; padding: 15px; font-family: 'Segoe UI', sans-serif; }
+        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 20px; }
+        .header { text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #eee; }
+        .header h2 { color: #f39c12; font-weight: bold; }
+        
+        .card-vehiculo {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .info-vehiculo h3 { margin: 0; font-size: 1.3rem; color: #2c3e50; font-weight: bold; }
+        .info-vehiculo p { margin: 3px 0 0 0; color: #555; font-size: 0.9rem; }
+        
+        .btn-completar {
+            background: #27ae60;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.3s;
+            text-align: center;
+        }
+        .btn-completar:hover { background: #219653; color: white; }
+        
+        .empty-state { text-align: center; padding: 40px 20px; color: #7f8c8d; }
+        .empty-state i { font-size: 4rem; margin-bottom: 15px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2><i class="fas fa-clock"></i> Vehículos Pendientes de Salida</h2>
+        <p class="text-muted">Selecciona tu vehículo para registrar el kilometraje final del día.</p>
+    </div>
+
+    <div class="d-flex justify-content-between mb-3">
+        <a href="/" class="btn btn-outline-secondary"><i class="fas fa-arrow-left"></i> Volver</a>
+    </div>
+
+    <% if (pendientes.length === 0) { %>
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <h3>¡Todo al día!</h3>
+            <p>No hay ningún vehículo pendiente por registrar salida en este momento.</p>
+        </div>
+    <% } else { %>
+        <% pendientes.forEach(function(vehiculo) { %>
+            <div class="card-vehiculo">
+                <div class="info-vehiculo">
+                    <h3><i class="fas fa-car-side text-primary"></i> <%= vehiculo.placa %></h3>
+                    <p><i class="fas fa-user-circle"></i> <strong>Conductor:</strong> <%= vehiculo.nombre_conductor %></p>
+                    <p><i class="fas fa-calendar-alt"></i> <strong>Inició:</strong> <%= vehiculo.fecha_inspeccion %> a las <%= vehiculo.hora_inspeccion %></p>
+                    <p><i class="fas fa-tachometer-alt"></i> <strong>Km Entrada:</strong> <%= vehiculo.kilometraje_entrada %></p>
+                </div>
+                <div>
+                    <a href="/completar-inspeccion/<%= vehiculo.id %>" class="btn-completar d-block">
+                        Registrar Salida <i class="fas fa-chevron-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        <% }); %>
+    <% } %>
+
+</div>
+
+</body>
+</html>

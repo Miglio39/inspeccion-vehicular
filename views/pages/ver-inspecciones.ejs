@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - <%= appName %></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary-color), #4a6491);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 56px);
+            box-shadow: 0 0 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 56px;
+        }
+        
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+        }
+        
+        .sidebar .nav-link.active {
+            background-color: #e3f2fd;
+            color: var(--secondary-color);
+            border-left-color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .content-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            border-top: 4px solid;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card.total { border-top-color: var(--secondary-color); }
+        .stat-card.aprobadas { border-top-color: var(--success-color); }
+        .stat-card.defectos { border-top-color: var(--danger-color); }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .badge-estado {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        
+        .badge-pendiente { background: #fff3cd; color: #856404; }
+        .badge-aprobado { background: #d4edda; color: #155724; }
+        .badge-con_defectos { background: #f8d7da; color: #721c24; }
+        .badge-rechazado { background: #f8d7da; color: #721c24; }
+        
+        .action-buttons .btn {
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .filter-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .btn-export {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+        }
+        
+        .btn-export:hover {
+            background: linear-gradient(135deg, #219653, #27ae60);
+            color: white;
+        }
+        
+        .btn-refresh {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+        }
+        
+        .btn-refresh:hover {
+            background: linear-gradient(135deg, #2980b9, #21618c);
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #dee2e6;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                margin-bottom: 20px;
+            }
+            
+            .stat-card {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-car"></i> <%= appName %>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home"></i> Inicio</a>
+                    </li>
+                    <% if(user) { %>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <%= user.nombre_completo %>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                            <li><a class="dropdown-item" href="/nueva-inspeccion"><i class="fas fa-plus-circle"></i> Nueva Inspección</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
+                        </ul>
+                    </li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2 col-md-3 sidebar d-none d-md-block">
+                <div class="pt-3">
+                    <h5 class="px-3 text-muted mb-3">MENÚ</h5>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/nueva-inspeccion">
+                                <i class="fas fa-plus-circle me-2"></i> Nueva Inspección
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/ver-inspecciones">
+                                <i class="fas fa-clipboard-list me-2"></i> Ver Inspecciones
+                            </a>
+                        </li>
+                        
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-10 col-md-9">
+                <!-- Content Header -->
+                <div class="content-header mt-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h1 class="h3 mb-0">
+                                <i class="fas fa-clipboard-list text-primary"></i> <%= title %>
+                            </h1>
+                            <p class="text-muted mb-0">Gestión completa de inspecciones vehiculares</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <a href="/nueva-inspeccion" class="btn btn-primary">
+                                <i class="fas fa-plus-circle"></i> Nueva Inspección
+                            </a>
+                            <button id="btnRefresh" class="btn btn-refresh">
+                                <i class="fas fa-sync-alt"></i> Actualizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card total">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted text-uppercase mb-1">Total Inspecciones</h6>
+                                    <div class="stat-number text-primary"><%= estadisticas.total || 0 %></div>
+                                </div>
+                                <div class="icon-circle bg-primary text-white">
+                                    <i class="fas fa-clipboard-check fa-2x"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <span class="text-success"><i class="fas fa-chart-line"></i> Últimos 30 días</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card aprobadas">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted text-uppercase mb-1">Aprobadas</h6>
+                                    <div class="stat-number text-success"><%= estadisticas.aprobadas || 0 %></div>
+                                </div>
+                                <div class="icon-circle bg-success text-white">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <span class="text-success"><%= estadisticas.tasa_aprobacion || 0 %>% de tasa de aprobación</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card defectos">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted text-uppercase mb-1">Con Defectos</h6>
+                                    <div class="stat-number text-danger"><%= estadisticas.con_defectos || 0 %></div>
+                                </div>
+                                <div class="icon-circle bg-danger text-white">
+                                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <span class="text-muted">Requieren atención inmediata</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted text-uppercase mb-1">Este Mes</h6>
+                                    <div class="stat-number text-warning"><%= inspecciones.length || 0 %></div>
+                                </div>
+                                <div class="icon-circle bg-warning text-white">
+                                    <i class="fas fa-calendar-alt fa-2x"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <span class="text-muted">Mostrando <%= inspecciones.length || 0 %> registros</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters Card -->
+                <div class="filter-card">
+                    <h5 class="mb-3"><i class="fas fa-filter text-primary"></i> Filtros de Búsqueda</h5>
+                    <form id="filterForm" method="GET" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="placa" class="form-label">Placa</label>
+                            <input type="text" class="form-control" id="placa" name="placa" 
+                                   value="<%= filters.placa || '' %>" placeholder="Ej: ABC123">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="conductor" class="form-label">Conductor</label>
+                            <input type="text" class="form-control" id="conductor" name="conductor"
+                                   value="<%= filters.conductor || '' %>" placeholder="Nombre del conductor">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="estado" class="form-label">Estado</label>
+                            <select class="form-select" id="estado" name="estado">
+                                <option value="">Todos</option>
+                                <option value="pendiente" <%= filters.estado === 'pendiente' ? 'selected' : '' %>>Pendiente</option>
+                                <option value="aprobado" <%= filters.estado === 'aprobado' ? 'selected' : '' %>>Aprobado</option>
+                                <option value="con_defectos" <%= filters.estado === 'con_defectos' ? 'selected' : '' %>>Con Defectos</option>
+                                <option value="rechazado" <%= filters.estado === 'rechazado' ? 'selected' : '' %>>Rechazado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="desde" class="form-label">Desde</label>
+                            <input type="date" class="form-control" id="desde" name="desde"
+                                   value="<%= filters.desde || '' %>">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="hasta" class="form-label">Hasta</label>
+                            <input type="date" class="form-control" id="hasta" name="hasta"
+                                   value="<%= filters.hasta || '' %>">
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                                <button type="button" id="btnClearFilters" class="btn btn-outline-secondary">
+                                    <i class="fas fa-eraser"></i> Limpiar Filtros
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Table Container -->
+                <div class="table-container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="fas fa-table text-primary"></i> Lista de Inspecciones</h5>
+                        <div>
+                            <button id="btnExportExcel" class="btn btn-export me-2">
+                                <i class="fas fa-file-excel"></i> Exportar Excel
+                            </button>
+                            <button id="btnExportPDF" class="btn btn-danger">
+                                <i class="fas fa-file-pdf"></i> Exportar PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <% if(!inspecciones || inspecciones.length === 0) { %>
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h4>No hay inspecciones registradas</h4>
+                        <p class="text-muted">No se encontraron inspecciones con los filtros aplicados</p>
+                        <a href="/nueva-inspeccion" class="btn btn-primary mt-3">
+                            <i class="fas fa-plus-circle"></i> Crear Primera Inspección
+                        </a>
+                    </div>
+                    <% } else { %>
+                    <div class="table-responsive">
+                        <table id="inspeccionesTable" class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Código</th>
+                                    <th>Fecha</th>
+                                    <th>Placa</th>
+                                    <th>Vehículo</th>
+                                    <th>Conductor</th>
+                                    <th>Empresa</th>
+                                    <th>Kilometraje</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% inspecciones.forEach(inspeccion => { %>
+                                <tr>
+                                    <td><%= inspeccion.id %></td>
+                                    <td>
+                                        <strong class="text-primary"><%= inspeccion.codigo_inspeccion || 'N/A' %></strong>
+                                    </td>
+                                    <td>
+                                        <%= new Date(inspeccion.fecha_inspeccion).toLocaleDateString('es-ES') %>
+                                        <br>
+                                        <small class="text-muted"><%= inspeccion.hora_inspeccion %></small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-dark"><%= inspeccion.placa %></span>
+                                    </td>
+                                    <td><%= inspeccion.tipo_vehiculo %></td>
+                                    <td><%= inspeccion.nombre_conductor %></td>
+                                    <td><%= inspeccion.empresa %></td>
+                                    <td>
+                                        <small>Entrada: <%= inspeccion.kilometraje_entrada %></small><br>
+                                        <small>Salida: <%= inspeccion.kilometraje_salida %></small>
+                                    </td>
+                                    <td>
+                                        <% if(inspeccion.estado === 'aprobado') { %>
+                                            <span class="badge-estado badge-aprobado">
+                                                <i class="fas fa-check-circle"></i> Aprobado
+                                            </span>
+                                        <% } else if(inspeccion.estado === 'con_defectos') { %>
+                                            <span class="badge-estado badge-con_defectos">
+                                                <i class="fas fa-exclamation-triangle"></i> Con Defectos
+                                            </span>
+                                        <% } else if(inspeccion.estado === 'pendiente') { %>
+                                            <span class="badge-estado badge-pendiente">
+                                                <i class="fas fa-clock"></i> Pendiente
+                                            </span>
+                                        <% } else if(inspeccion.estado === 'rechazado') { %>
+                                            <span class="badge-estado badge-rechazado">
+                                                <i class="fas fa-times-circle"></i> Rechazado
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge-estado">
+                                                <%= inspeccion.estado %>
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="/inspecciones/<%= inspeccion.id %>" 
+                                               class="btn btn-sm btn-outline-primary" 
+                                               title="Ver Detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <% if(user && ['admin', 'coordinador'].includes(user.rol)) { %>
+                                            <a href="/inspecciones/editar/<%= inspeccion.id %>" 
+                                               class="btn btn-sm btn-outline-warning" 
+                                               title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <% } %>
+                                            <% if(user && user.rol === 'admin') { %>
+                                            <button class="btn btn-sm btn-outline-danger btn-delete" 
+                                                    data-id="<%= inspeccion.id %>"
+                                                    title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            <% } %>
+                                            <!-- En ver-inspeccion.ejs, busca esta línea en la tabla (columna Acciones): -->
+                                            <!-- Solo este botón: -->
+                                           <a href="/inspecciones/<%= inspeccion.id %>/informe-certificado"
+                                                class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-file-pdf"></i>
+                                                </a>
+
+                                                
+                                        </div>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } %>
+                </div>
+
+                <!-- Pagination -->
+                <% if(inspecciones && inspecciones.length > 0) { %>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted">
+                        Mostrando <%= inspecciones.length %> de <%= estadisticas.total || 0 %> inspecciones
+                    </div>
+                    <nav>
+                        <ul class="pagination">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#">Anterior</a>
+                            </li>
+                            <li class="page-item active">
+                                <a class="page-link" href="#">1</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">2</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Está seguro de que desea eliminar esta inspección?</p>
+                    <p class="text-danger"><strong>Esta acción no se puede deshacer.</strong></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Inicializar DataTable si existe la tabla
+            if ($('#inspeccionesTable').length) {
+                $('#inspeccionesTable').DataTable({
+                    language: {
+                        url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                    },
+                    pageLength: 10,
+                    responsive: true,
+                    order: [[0, 'desc']]
+                });
+            }
+
+            // Botón de refrescar
+            $('#btnRefresh').click(function() {
+                window.location.reload();
+            });
+
+            // Limpiar filtros
+            $('#btnClearFilters').click(function() {
+                window.location.href = '/ver-inspecciones';
+            });
+
+            // Exportar Excel
+            $('#btnExportExcel').click(function() {
+                alert('Funcionalidad de exportación Excel en desarrollo');
+                // Aquí se implementaría la exportación real
+            });
+
+            // Exportar PDF
+            $('#btnExportPDF').click(function() {
+                alert('Funcionalidad de exportación PDF en desarrollo');
+                // Aquí se implementaría la generación de PDF
+            });
+
+            // Eliminar inspección
+            // En ver-inspecciones.ejs, busca la función de eliminar y reemplázala:
+
+// Eliminar inspección
+let deleteId = null;
+let deleteCodigo = null;
+
+$(document).on('click', '.btn-delete', function() {
+    deleteId = $(this).data('id');
+    deleteCodigo = $(this).data('codigo');
+    $('#deleteModal').modal('show');
+    
+    // Actualizar el mensaje del modal
+    $('#deleteModal .modal-body').html(`
+        <p>¿Está seguro de que desea eliminar la inspección <strong>${deleteCodigo}</strong>?</p>
+        <p class="text-danger">
+            <i class="fas fa-exclamation-triangle"></i> 
+            <strong>Esta acción no se puede deshacer.</strong>
+        </p>
+        <div class="alert alert-warning mt-3">
+            <i class="fas fa-info-circle"></i> 
+            La inspección se marcará como eliminada (soft delete) pero permanecerá en la base de datos.
+        </div>
+    `);
+});
+
+$('#confirmDelete').click(function() {
+    if (!deleteId) return;
+    
+    // Mostrar loading
+    const confirmBtn = $(this);
+    const originalText = confirmBtn.html();
+    confirmBtn.html('<i class="fas fa-spinner fa-spin"></i> Eliminando...');
+    confirmBtn.prop('disabled', true);
+    
+    $.ajax({
+        url: `/api/inspecciones/eliminar/${deleteId}`,
+        method: 'POST',
+        success: function(response) {
+            if (response.success) {
+                // Mostrar mensaje de éxito
+                showAlert('success', `Inspección ${deleteCodigo} eliminada correctamente`);
+                
+                // Cerrar modal
+                $('#deleteModal').modal('hide');
+                
+                // Recargar la tabla después de 1 segundo
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                showAlert('danger', 'Error al eliminar la inspección: ' + response.message);
+                confirmBtn.html(originalText);
+                confirmBtn.prop('disabled', false);
+            }
+        },
+        error: function(xhr) {
+            let errorMsg = 'Error de conexión';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                errorMsg = xhr.responseJSON.message;
+            }
+            showAlert('danger', 'Error: ' + errorMsg);
+            confirmBtn.html(originalText);
+            confirmBtn.prop('disabled', false);
+        }
+    });
+});
+
+// Función para mostrar alertas
+function showAlert(type, message) {
+    const alertId = 'alert-' + Date.now();
+    const alertHtml = `
+        <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    // Insertar después del header
+    $('.content-header').after(alertHtml);
+    
+    // Auto-eliminar después de 5 segundos
+    setTimeout(() => {
+        $(`#${alertId}`).alert('close');
+    }, 5000);
+}
+            // Auto-submit del formulario de filtros al cambiar fechas
+            $('#desde, #hasta').change(function() {
+                if ($('#desde').val() && $('#hasta').val()) {
+                    $('#filterForm').submit();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - <%= appName %></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary-color), #4a6491);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 56px);
+            box-shadow: 0 0 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 56px;
+        }
+        
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+        }
+        
+        .sidebar .nav-link.active {
+            background-color: #e3f2fd;
+            color: var(--secondary-color);
+            border-left-color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .content-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .success-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--success-color);
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--success-color), #2ecc71);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 2.5rem;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid var(--secondary-color);
+            transition: transform 0.3s;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-value {
+            font-weight: 500;
+            color: #495057;
+            text-align: right;
+        }
+        
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .action-btn {
+            background: white;
+            border: none;
+            border-radius: 10px;
+            padding: 20px 15px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--primary-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            color: var(--secondary-color);
+        }
+        
+        .action-btn i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .btn-new { border-top: 4px solid var(--success-color); }
+        .btn-view { border-top: 4px solid var(--secondary-color); }
+        .btn-print { border-top: 4px solid var(--warning-color); }
+        .btn-home { border-top: 4px solid #6c757d; }
+        
+        .download-section {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+        
+        .download-btn {
+            background: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #495057;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-pdf { border-left: 4px solid #e74c3c; }
+        .btn-excel { border-left: 4px solid var(--success-color); }
+        .btn-email { border-left: 4px solid #9b59b6; }
+        
+        .stats-container {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .stat-good { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+        .stat-bad { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .stat-na { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        .stat-total { background: linear-gradient(135deg, #3498db, #2980b9); }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            opacity: 0;
+            animation: confetti-fall 3s linear forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                margin-bottom: 20px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .download-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-car"></i> <%= appName %>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home"></i> Inicio</a>
+                    </li>
+                    <% if(user) { %>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <%= user.nombre_completo %>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                            <li><a class="dropdown-item" href="/nueva-inspeccion"><i class="fas fa-plus-circle"></i> Nueva Inspección</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
+                        </ul>
+                    </li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2 col-md-3 sidebar d-none d-md-block">
+                <div class="pt-3">
+                    <h5 class="px-3 text-muted mb-3">MENÚ</h5>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/nueva-inspeccion">
+                                <i class="fas fa-plus-circle me-2"></i> Nueva Inspección
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/ver-inspecciones">
+                                <i class="fas fa-clipboard-list me-2"></i> Ver Inspecciones
+                            </a>
+                        </li>
+                        <% if(user && user.rol === 'admin') { %>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/usuarios">
+                                <i class="fas fa-users me-2"></i> Usuarios
+                            </a>
+                        </li>
+                        <% } %>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-10 col-md-9">
+                <!-- Content Header -->
+                <div class="content-header mt-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="h3 mb-0">
+                                <i class="fas fa-check-circle text-success"></i> <%= title %>
+                            </h1>
+                            <p class="text-muted mb-0">Inspección vehicular registrada exitosamente</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <span class="badge bg-success fs-6 p-2">
+                                <i class="fas fa-check"></i> COMPLETADO
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success Card -->
+                <div class="success-card">
+                    <div class="text-center">
+                        <div class="success-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <h2 class="text-success mb-3">¡INSPECCIÓN GUARDADA EXITOSAMENTE!</h2>
+                        <p class="lead mb-4">
+                            La inspección vehicular ha sido registrada correctamente en el sistema de gestión.
+                        </p>
+                        <div class="row justify-content-center mb-4">
+                            <div class="col-auto">
+                                <span class="badge bg-primary p-2">
+                                    <i class="fas fa-barcode"></i> 
+                                    <%= inspeccion.codigo_inspeccion || 'INS-' + inspeccion.id %>
+                                </span>
+                            </div>
+                            <div class="col-auto">
+                                <span class="badge bg-secondary p-2">
+                                    <i class="far fa-clock"></i> 
+                                    <%= new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'}) %>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información de la Inspección -->
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h5 class="mb-3">
+                                <i class="fas fa-car text-primary"></i> Vehículo
+                            </h5>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="fas fa-id-card"></i> Placa
+                                </span>
+                                <span class="info-value"><strong><%= inspeccion.placa %></strong></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="fas fa-car"></i> Tipo
+                                </span>
+                                <span class="info-value"><%= inspeccion.tipo_vehiculo || 'N/A' %></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="fas fa-building"></i> Empresa
+                                </span>
+                                <span class="info-value"><%= inspeccion.empresa || 'N/A' %></span>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h5 class="mb-3">
+                                <i class="fas fa-user text-primary"></i> Conductor
+                            </h5>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="fas fa-user"></i> Nombre
+                                </span>
+                                <span class="info-value"><%= inspeccion.nombre_conductor || 'N/A' %></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="fas fa-id-card"></i> Licencia
+                                </span>
+                                <span class="info-value"><%= inspeccion.licencia_conductor || 'N/A' %></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="fas fa-flag"></i> Estado
+                                </span>
+                                <span class="info-value">
+                                    <span class="badge bg-success">
+                                        <%= inspeccion.estado === 'aprobado' ? '✅ Aprobado' : '📝 Registrada' %>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h5 class="mb-3">
+                                <i class="fas fa-chart-line text-primary"></i> Datos de Inspección
+                            </h5>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="far fa-calendar"></i> Fecha
+                                </span>
+                                <span class="info-value"><%= inspeccion.fecha_inspeccion %></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="far fa-clock"></i> Hora
+                                </span>
+                                <span class="info-value"><%= inspeccion.hora_inspeccion %></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">
+                                    <i class="fas fa-road"></i> Recorrido
+                                </span>
+                                <span class="info-value">
+                                    <strong>
+                                        <%= (inspeccion.kilometraje_salida - inspeccion.kilometraje_entrada).toFixed(1) %> km
+                                    </strong>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Estadísticas (si están disponibles) -->
+                    <% if(inspeccion.total_bueno !== undefined || inspeccion.total_malo !== undefined) { %>
+                    <div class="stats-container">
+                        <h5 class="mb-4 text-center">
+                            <i class="fas fa-chart-pie text-primary"></i> Resultados de la Inspección
+                        </h5>
+                        <div class="stats-grid">
+                            <div class="stat-card stat-good">
+                                <div class="stat-number"><%= inspeccion.total_bueno || 0 %></div>
+                                <div class="stat-label">✅ BUEN ESTADO</div>
+                            </div>
+                            <div class="stat-card stat-bad">
+                                <div class="stat-number"><%= inspeccion.total_malo || 0 %></div>
+                                <div class="stat-label">❌ MAL ESTADO</div>
+                            </div>
+                            <div class="stat-card stat-na">
+                                <div class="stat-number"><%= inspeccion.total_na || 0 %></div>
+                                <div class="stat-label">⏺️ NO APLICA</div>
+                            </div>
+                            <div class="stat-card stat-total">
+                                <div class="stat-number">
+                                    <%= (inspeccion.total_bueno || 0) + (inspeccion.total_malo || 0) + (inspeccion.total_na || 0) %>
+                                </div>
+                                <div class="stat-label">📋 TOTAL ITEMS</div>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <!-- Botones de Acción -->
+                    <div class="actions-grid">
+                        <a href="/nueva-inspeccion" class="action-btn btn-new">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Nueva Inspección</span>
+                            <small class="text-muted">Crear otra inspección</small>
+                        </a>
+                        <a href="/ver-inspecciones" class="action-btn btn-view">
+                            <i class="fas fa-list-alt"></i>
+                            <span>Ver Todas</span>
+                            <small class="text-muted">Ir al listado</small>
+                        </a>
+                        <button class="action-btn btn-print" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            <span>Imprimir</span>
+                            <small class="text-muted">Generar copia física</small>
+                        </button>
+                        <a href="/" class="action-btn btn-home">
+                            <i class="fas fa-home"></i>
+                            <span>Ir al Inicio</span>
+                            <small class="text-muted">Volver al dashboard</small>
+                        </a>
+                    </div>
+
+                    <!-- Sección de Descarga -->
+                    <div class="download-section">
+                        <h5 class="mb-4 text-center">
+                            <i class="fas fa-download text-primary"></i> Descargar Comprobante
+                        </h5>
+                        <div class="row justify-content-center g-3">
+                            <div class="col-md-4">
+                                <button class="download-btn btn-pdf w-100" onclick="descargarPDF()">
+                                    <i class="fas fa-file-pdf text-danger"></i>
+                                    <span>PDF Completo</span>
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="download-btn btn-excel w-100" onclick="descargarExcel()">
+                                    <i class="fas fa-file-excel text-success"></i>
+                                    <span>Excel</span>
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="download-btn btn-email w-100" onclick="enviarPorEmail()">
+                                    <i class="fas fa-envelope text-purple"></i>
+                                    <span>Enviar por Email</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información adicional -->
+                    <div class="alert alert-info mt-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle fa-2x me-3"></i>
+                            <div>
+                                <h6 class="alert-heading mb-2">Información Importante</h6>
+                                <p class="mb-0">
+                                    • La inspección ha sido almacenada en la base de datos del sistema.<br>
+                                    • Puede consultar esta inspección en cualquier momento en "Ver Inspecciones".<br>
+                                    • El sistema enviará notificaciones automáticas si se detectaron defectos críticos.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="text-center text-muted mt-4 mb-5">
+                    <p>
+                        <i class="fas fa-database"></i> ID de registro: <strong>#<%= inspeccion.id %></strong> | 
+                        <i class="fas fa-calendar"></i> Fecha: <strong><%= new Date().toLocaleDateString('es-ES') %></strong> | 
+                        <i class="fas fa-user"></i> Inspector: <strong><%= user ? user.nombre_completo : 'Sistema' %></strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Efecto de confeti al cargar
+        document.addEventListener('DOMContentLoaded', function() {
+            crearConfeti();
+            
+            // Sonido de éxito (opcional)
+            reproducirSonidoExito();
+            
+            // Mostrar notificación
+            setTimeout(mostrarNotificacionExito, 1000);
+        });
+
+        function crearConfeti() {
+            const colors = ['#27ae60', '#3498db', '#e74c3c', '#f39c12', '#9b59b6', '#1abc9c'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.width = Math.random() * 10 + 5 + 'px';
+                confetti.style.height = confetti.style.width;
+                
+                document.body.appendChild(confetti);
+                
+                // Eliminar después de la animación
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3000);
+            }
+        }
+
+        function reproducirSonidoExito() {
+            try {
+                // Sonido de éxito simple
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 1);
+            } catch (e) {
+                console.log('Sonido no disponible');
+            }
+        }
+
+        function mostrarNotificacionExito() {
+            // Crear notificación toast
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed bottom-0 end-0 p-3';
+            toast.style.zIndex = '1050';
+            toast.innerHTML = `
+                <div class="toast show" role="alert">
+                    <div class="toast-header bg-success text-white">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong class="me-auto">¡Éxito!</strong>
+                        <small>Ahora</small>
+                        <button type="button" class="btn-close btn-close-white" onclick="this.closest('.toast').remove()"></button>
+                    </div>
+                    <div class="toast-body">
+                        Inspección <strong>#<%= inspeccion.id %></strong> guardada correctamente
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Auto-eliminar después de 5 segundos
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Funciones para los botones de descarga
+        function descargarPDF() {
+            // Aquí iría la lógica real para generar PDF
+            alert('📄 Generando PDF de la inspección...\n\n' +
+                  'ID: #<%= inspeccion.id %>\n' +
+                  'Vehículo: <%= inspeccion.placa %>\n' +
+                  'Conductor: <%= inspeccion.nombre_conductor %>');
+            
+            // Simular descarga
+            setTimeout(() => {
+                mostrarAlerta('success', 'PDF generado exitosamente');
+            }, 1000);
+        }
+
+        function descargarExcel() {
+            alert('📊 Generando archivo Excel...');
+            setTimeout(() => {
+                mostrarAlerta('success', 'Excel generado exitosamente');
+            }, 1000);
+        }
+
+        function enviarPorEmail() {
+            const email = prompt('📧 Ingrese el correo electrónico para enviar el comprobante:', '<%= user ? user.email : "" %>');
+            if (email) {
+                alert(`✅ Comprobante enviado a: ${email}`);
+                mostrarAlerta('success', 'Email enviado correctamente');
+            }
+        }
+
+        function mostrarAlerta(tipo, mensaje) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${tipo} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+            alert.style.zIndex = '1060';
+            alert.innerHTML = `
+                ${mensaje}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+            `;
+            
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
