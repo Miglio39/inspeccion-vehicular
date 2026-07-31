@@ -306,7 +306,6 @@ async function insertInspeccionInicio(data) {
     }
 }
 
-
 // Función deprecada (se mantiene por si acaso, pero redirige al nuevo flujo)
 async function insertInspeccion(data) {
     console.log('⚠️ Redirigiendo insertInspeccion -> insertInspeccionInicio');
