@@ -18,7 +18,7 @@ const pool = mysql.createPool({
 });
 
 // ============================================
-// FUNCIÓN PARA INSERTAR INICIO DE JORNADA
+// FUNCIÓN PARA INSERTAR INICIO DE JORNADA 123
 // ============================================
 async function insertInspeccionInicio(data) {
     let connection;
